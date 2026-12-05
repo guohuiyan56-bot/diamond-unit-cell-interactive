@@ -1049,10 +1049,116 @@
         atom([0.5, 0.5, 0.5], 'cesium', 9)
       ],
       bondTest: (a, b) => a.group !== b.group && Math.abs(distance(a.frac, b.frac) - edge * Math.sqrt(3) / 2) < 0.2
+    },
+
+    sio2: {
+      id: 'sio2',
+      name: '二氧化硅',
+      formula: 'SiO₂',
+      keywords: 'silicon dioxide silica quartz cristobalite SiO2 二氧化硅 石英 水晶 硅石 方石英 氧化硅 硅土 石英砂',
+      tags: ['化合物', '共价晶体', '金刚石型', '立方晶系'],
+      system: '等轴晶系（立方）',
+      type: 'β-方石英（β-cristobalite）型结构',
+      sectionMode: 'symmetric',
+      blurb: '二氧化硅最常见的晶型是 α-石英（三方晶系），结构复杂不便数原子；教学用高温相 β-方石英（立方，Fd-3m）作代表：Si 占金刚石型 8a 位，O 位于每对最近邻 Si–Si 键的中点（16c 位），每个 Si 与 4 个 O 构成 SiO₄ 四面体，四面体共顶点连成三维框架，Si:O = 1:2。注意：本模型是 β-方石英，不是 α-石英。',
+      facts: [
+        ['晶系', '等轴晶系（立方）'],
+        ['空间群', 'Fd-3m（β-方石英）'],
+        ['晶格常数 a', '7.16 Å'],
+        ['配位数', 'Si = 4（SiO₄ 四面体），O = 2（桥氧）'],
+        ['晶胞粒子数', '8 个 Si + 16 个 O（Z = 8）'],
+        ['键长', 'Si–O = 1.61 Å（理想 β-方石英模型按 180° 键角取 1.55 Å）'],
+        ['键型', '共价键']
+      ],
+      title: '二氧化硅晶胞互动模型',
+      description: '拖动旋转，滚轮缩放，点击任意球换色。SiO₄ 四面体共顶点连成三维框架（金刚石型拓扑），每个 Si 为四面体配位，每个 O 桥连 2 个 Si。',
+      camera: [8, -8, 8],
+      viewSize: 8.9,
+      polyhedra: [
+        { group: 'silicon', center: [0, 0, 0], verts: [
+            [-0.125, -0.125, 0.125],
+            [-0.125, 0.125, -0.125],
+            [0.125, -0.125, -0.125],
+            [0.125, 0.125, 0.125]
+          ] },
+        { group: 'silicon', center: [0, 0.5, 0.5], verts: [
+            [-0.125, 0.375, 0.625],
+            [-0.125, 0.625, 0.375],
+            [0.125, 0.375, 0.375],
+            [0.125, 0.625, 0.625]
+          ] },
+        { group: 'silicon', center: [0.5, 0, 0.5], verts: [
+            [0.375, -0.125, 0.625],
+            [0.625, -0.125, 0.375],
+            [0.375, 0.125, 0.375],
+            [0.625, 0.125, 0.625]
+          ] },
+        { group: 'silicon', center: [0.5, 0.5, 0], verts: [
+            [0.375, 0.625, -0.125],
+            [0.625, 0.375, -0.125],
+            [0.375, 0.375, 0.125],
+            [0.625, 0.625, 0.125]
+          ] },
+        { group: 'silicon', center: [0.25, 0.25, 0.25], verts: [
+            [0.125, 0.125, 0.125],
+            [0.125, 0.375, 0.375],
+            [0.375, 0.125, 0.375],
+            [0.375, 0.375, 0.125]
+          ] },
+        { group: 'silicon', center: [0.25, 0.75, 0.75], verts: [
+            [0.125, 0.875, 0.875],
+            [0.125, 0.625, 0.625],
+            [0.375, 0.875, 0.625],
+            [0.375, 0.625, 0.875]
+          ] },
+        { group: 'silicon', center: [0.75, 0.25, 0.75], verts: [
+            [0.875, 0.125, 0.875],
+            [0.875, 0.375, 0.625],
+            [0.625, 0.125, 0.625],
+            [0.625, 0.375, 0.875]
+          ] },
+        { group: 'silicon', center: [0.75, 0.75, 0.25], verts: [
+            [0.875, 0.875, 0.125],
+            [0.875, 0.625, 0.375],
+            [0.625, 0.875, 0.375],
+            [0.625, 0.625, 0.125]
+          ] }
+      ],
+      groups: {
+        silicon: { label: 'Si 硅原子', symbol: 'Si', color: PALETTE.Si.color, radius: 0.55, fillRadius: 0.543 },
+        oxygen: { label: 'O 氧原子', symbol: 'O', color: PALETTE.O.color, radius: 0.38, fillRadius: 0.323, polyVertexOnly: true }
+      },
+      legend: [
+        [PALETTE.Si.color, 'Si：SiO₄ 四面体中心', '18 个可见'],
+        [PALETTE.O.color, 'O：Si–Si 键中点（桥氧）', '16 个'],
+        ['#9aa7ad', 'Si–O 键和晶胞棱', '32 条']
+      ],
+      atoms: [
+        ...corners().map((frac, i) => atom(frac, 'silicon', i + 1)),
+        ...faces().map((frac, i) => atom(frac, 'silicon', i + 9)),
+        ...[[.25, .25, .25], [.25, .75, .75], [.75, .25, .75], [.75, .75, .25]].map((frac, i) => atom(frac, 'silicon', i + 15)),
+        { frac: [0.125, 0.125, 0.125], group: 'oxygen', index: 1 },
+        { frac: [0.125, 0.875, 0.875], group: 'oxygen', index: 2 },
+        { frac: [0.875, 0.125, 0.875], group: 'oxygen', index: 3 },
+        { frac: [0.875, 0.875, 0.125], group: 'oxygen', index: 4 },
+        { frac: [0.125, 0.375, 0.375], group: 'oxygen', index: 5 },
+        { frac: [0.125, 0.625, 0.625], group: 'oxygen', index: 6 },
+        { frac: [0.875, 0.375, 0.625], group: 'oxygen', index: 7 },
+        { frac: [0.875, 0.625, 0.375], group: 'oxygen', index: 8 },
+        { frac: [0.375, 0.125, 0.375], group: 'oxygen', index: 9 },
+        { frac: [0.375, 0.875, 0.625], group: 'oxygen', index: 10 },
+        { frac: [0.625, 0.125, 0.625], group: 'oxygen', index: 11 },
+        { frac: [0.625, 0.875, 0.375], group: 'oxygen', index: 12 },
+        { frac: [0.375, 0.375, 0.125], group: 'oxygen', index: 13 },
+        { frac: [0.375, 0.625, 0.875], group: 'oxygen', index: 14 },
+        { frac: [0.625, 0.375, 0.875], group: 'oxygen', index: 15 },
+        { frac: [0.625, 0.625, 0.125], group: 'oxygen', index: 16 }
+      ],
+      bondTest: (a, b) => a.group !== b.group && Math.abs(distance(a.frac, b.frac) - Math.sqrt(3) / 2) < 0.0001
     }
   };
 
   window.CRYSTAL_MODELS = MODELS;
   window.CRYSTAL_PALETTE = PALETTE;
-  window.CRYSTAL_ORDER = ['diamond', 'fluorite', 'copper', 'hcp', 'nacl', 'co2', 'c60', 'magnetite', 'sphalerite', 'hematite', 'graphite', 'cscl'];
+  window.CRYSTAL_ORDER = ['diamond', 'fluorite', 'copper', 'hcp', 'nacl', 'co2', 'c60', 'magnetite', 'sphalerite', 'hematite', 'graphite', 'cscl', 'sio2'];
 })();
