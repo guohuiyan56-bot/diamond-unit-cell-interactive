@@ -1,17 +1,31 @@
 const viewer = document.getElementById('viewer');
+const fallbackEl = document.getElementById('fallback');
 const selectedEl = document.getElementById('selected');
+
+function supportsWebGL() {
+  try {
+    const probe = document.createElement('canvas');
+    return !!(probe.getContext('webgl2') || probe.getContext('webgl') || probe.getContext('experimental-webgl'));
+  } catch (error) {
+    return false;
+  }
+}
+
+const webglOk = supportsWebGL();
+if (!webglOk) fallbackEl.classList.add('show');
 const customColor = document.getElementById('customColor');
 const groupButtons = document.getElementById('groupButtons');
 const legend = document.getElementById('legend');
 const modelTitle = document.getElementById('modelTitle');
 const modelDescription = document.getElementById('modelDescription');
 
+if (webglOk) {
 const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-4, 4, 4, -4, 0.1, 100);
 camera.position.set(8, -8, 8);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 900 ? 1.75 : 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 viewer.appendChild(renderer.domElement);
 
@@ -21,6 +35,8 @@ controls.dampingFactor = 0.07;
 controls.minZoom = 0.72;
 controls.maxZoom = 2.4;
 controls.target.set(0, 0, 0);
+controls.touches.ONE = THREE.TOUCH.ROTATE;
+controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8a74, 0.62));
 const key = new THREE.DirectionalLight(0xffffff, 0.9);
@@ -82,6 +98,24 @@ const models = {
       ...tetraSites().map((frac, i) => atom(frac, 'fluorine', i + 1))
     ],
     bondTest: (a, b) => a.group !== b.group && Math.abs(distance(a.frac, b.frac) - Math.sqrt(3)) < 0.0001
+  },
+  copper: {
+    title: '铜晶胞互动模型',
+    description: '拖动旋转，滚轮缩放，点击任意铜原子换色。铜属于面心立方最密堆积（FCC），配位数为 12。',
+    camera: [8, -8, 8],
+    viewSize: 8.9,
+    groups: {
+      copper: { label: 'Cu 铜原子', symbol: 'Cu', color: '#b87333', radius: 0.85 }
+    },
+    legend: [
+      ['#b87333', 'Cu：面心立方最密堆积', '14 个可见'],
+      ['#9aa7ad', '金属键连线和晶胞棱', '同色同粗']
+    ],
+    atoms: [
+      ...corners().map((frac, i) => atom(frac, 'copper', i + 1)),
+      ...faces().map((frac, i) => atom(frac, 'copper', i + 9))
+    ],
+    bondTest: (a, b) => Math.abs(distance(a.frac, b.frac) - edge / Math.SQRT2) < 0.0001
   }
 };
 
@@ -227,8 +261,9 @@ function loadModel(id) {
   frameGroup.visible = document.getElementById('showFrame').checked;
   renderGroupButtons(id);
   renderLegend();
-  document.getElementById('modelDiamond').setAttribute('aria-pressed', id === 'diamond');
-  document.getElementById('modelFluorite').setAttribute('aria-pressed', id === 'fluorite');
+  document.querySelectorAll('.model-tabs .btn').forEach(button => {
+    button.setAttribute('aria-pressed', button.dataset.model === id);
+  });
   resize();
 }
 
@@ -286,12 +321,25 @@ swatchColors.forEach(color => {
   document.getElementById('swatches').appendChild(button);
 });
 
+// 部分安卓微信内核不真正支持原生取色器，此时只保留上方色板
+const colorInputWorks = (() => {
+  const probe = document.createElement('input');
+  probe.type = 'color';
+  probe.value = '!';
+  return probe.type === 'color' && probe.value !== '!';
+})();
+
+if (!colorInputWorks) {
+  document.querySelectorAll('.custom-color').forEach(row => { row.style.display = 'none'; });
+}
+
 customColor.addEventListener('input', () => selectedAtom && setAtomColor(selectedAtom, customColor.value));
 document.getElementById('showFrame').addEventListener('change', event => frameGroup.visible = event.target.checked);
 document.getElementById('showBonds').addEventListener('change', event => bondGroup.visible = event.target.checked);
 document.getElementById('stickColor').addEventListener('input', event => stickMaterial.color.set(event.target.value));
 document.getElementById('modelDiamond').addEventListener('click', () => loadModel('diamond'));
 document.getElementById('modelFluorite').addEventListener('click', () => loadModel('fluorite'));
+document.getElementById('modelCopper').addEventListener('click', () => loadModel('copper'));
 
 function resize() {
   const rect = document.querySelector('.stage').getBoundingClientRect();
@@ -316,3 +364,13 @@ function animate() {
 }
 
 animate();
+} else {
+  bindFallbackTabs();
+}
+
+function bindFallbackTabs() {
+  ['diamond', 'fluorite', 'copper'].forEach(id => {
+    const btn = document.getElementById('model' + id[0].toUpperCase() + id.slice(1));
+    if (btn) btn.addEventListener('click', () => fallbackEl.classList.add('show'));
+  });
+}
