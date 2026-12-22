@@ -39,17 +39,17 @@ function drawChart() {
   for (let i=0; i<=4; i++) {
     const y = 215 - i * 49;
     svg.append(svgNode("line", {x1:48,y1:y,x2:746,y2:y,stroke:"#dce6da","stroke-width":1}));
-    svg.append(svgNode("text", {x:38,y:y+4,"text-anchor":"end",fill:"#506457","font-size":12}, fmt(scale*i/4)));
+    svg.append(svgNode("text", {x:38,y:y+4,"text-anchor":"end",fill:"#50647d","font-size":12}, fmt(scale*i/4)));
   }
   const step = 690 / shown.length;
   shown.forEach((d,i) => {
     const x = 52 + step*i + step*.15, height = d.growth / scale * 196;
-    const rect = svgNode("rect", {x,y:215-Math.max(2,height),width:Math.max(1,step*.7),height:Math.max(2,height),rx:Math.min(5,step*.15),fill:"#33805a"});
+    const rect = svgNode("rect", {x,y:215-Math.max(2,height),width:Math.max(1,step*.7),height:Math.max(2,height),rx:Math.min(5,step*.15),fill:"#2275ca"});
     rect.append(svgNode("title", {}, d.day + " · " + fmt(d.growth) + " 次"));
     svg.append(rect);
     const interval = Math.max(1, Math.ceil(shown.length / 7));
     if (i % interval === 0 || i === shown.length-1 && shown.length < 8) {
-      svg.append(svgNode("text", {x:x+step*.35,y:239,"text-anchor":"middle",fill:"#506457","font-size":12}, d.day.slice(5)));
+      svg.append(svgNode("text", {x:x+step*.35,y:239,"text-anchor":"middle",fill:"#50647d","font-size":12}, d.day.slice(5)));
     }
   });
   root.append(svg);
