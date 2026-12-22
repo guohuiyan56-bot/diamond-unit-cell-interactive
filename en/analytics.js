@@ -4,7 +4,13 @@
   const url = new URL(location.href);
   const params = url.searchParams;
   const key = crystal ? 'diamond_en_analytics_20261222_a810' : 'chemistry_3d_library_6a75fc41';
+  function excluded() {
+    try { return localStorage.getItem('chemistry-visible:exclude') === '1'; }
+    catch { return false; }
+  }
+  if (excluded()) return;
   function hit(metric) {
+    if (excluded()) return;
     const id = metric ? 'cv26_h9q_' + site + '_' + metric : key;
     fetch('https://countapi.mileshilliard.com/api/v1/hit/' + id, {
       cache:'no-store',keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'
