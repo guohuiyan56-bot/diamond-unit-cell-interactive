@@ -22,7 +22,8 @@
   const video = params.get('utm_content') || '';
   const host = ref?.hostname || '';
   const internal = ref?.origin === location.origin && /^\/(diamond-unit-cell-interactive|chemistry-3d-library)\//.test(ref.pathname);
-  if (!internal) {
+  if (internal) hit('internal');
+  else {
     const yt = source === 'youtube' || /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(host);
     const google = source === 'google' || /(^|\.)google\.(com?|[a-z]{2,3})(\.[a-z]{2})?$/.test(host);
     hit(yt ? 'youtube' : google ? 'google' : host || source ? 'other' : 'direct');

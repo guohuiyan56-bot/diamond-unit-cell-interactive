@@ -36,7 +36,7 @@ def main():
     previous = None
     for item in history:
         day = item["time"][:10]
-        daily.setdefault(day, 0)
+        daily.setdefault(day, item["views"] if previous is None and day == "2026-12-22" else 0)
         if previous is not None and item["views"] >= previous:
             daily[day] += item["views"] - previous
         previous = item["views"]
